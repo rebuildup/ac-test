@@ -100,12 +100,12 @@
     }
     return [...map.entries()]
       .sort(([a], [b]) => a - b)
-      .filter(([, v]) => v.input != null && v.output != null)
+      .filter(([, v]) => v.input !== undefined && v.output !== undefined)
       .map(([number, v]) => ({ name: `sample${number}`, input: v.input, output: v.output }));
   }
 
   function parseNumberExpression(raw, vars = {}) {
-    let s = norm(raw)
+    const s = norm(raw)
       .replace(/\\\(|\\\)|\$/g, "")
       .replace(/\s+/g, "")
       .replace(/[{}]/g, "")
@@ -215,7 +215,7 @@
 
     const seededRandom = (seed) => { let x = seed >>> 0; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 0x100000000; }; };
     const resolveBound = (raw, vars, fallback) => {
-      if (raw == null) return fallback;
+      if (raw === null || raw === undefined) return fallback;
       const name = canonicalVar(raw);
       if (Number.isFinite(vars[name])) return vars[name];
       return parseNumberExpression(raw, vars) ?? fallback;
@@ -257,7 +257,7 @@
 
     const cases = [["min","min"],["near-min","near-min"],["near-max","near-max"],["max","max"],["random-max","random"]]
       .map(([name, mode]) => ({ name, input: make(mode) }))
-      .filter((x) => x.input != null);
+      .filter((x) => x.input !== null);
     return cases.length ? { cases, reason: null } : { cases: [], reason: "could not generate valid integer cases" };
   }
 
